@@ -1,2 +1,1 @@
 # good-bad-analyzer
-tst
