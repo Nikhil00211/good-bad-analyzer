@@ -1,3 +1,5 @@
+# Nodejs Required
+# python 3.12.x or 3.11.x
 # MachineIQ — Industrial Machine Usage Analyzer
 
 A full-stack industrial machine monitoring system with ML-based classification.
