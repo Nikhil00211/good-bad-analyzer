@@ -1,4 +1,4 @@
-# Nexus Monitor — Machine Usage Pattern Analyzer (Good vs Bad Usage Detection)
+# Nexus Monitor — Machine Usage Pattern Analyzer (Challenge 04 Submission: "Good Usage vs Bad Usage" Analyzer)
 
 > ML-driven industrial monitoring system that analyzes machine usage patterns in real time, detects improper usage that could lead to damage, and enforces realistic operator-driven resolution workflows.
 
