@@ -11,8 +11,8 @@ const links = [
 ]
 
 export default function Sidebar() {
-  const { running, alerts } = useSimulation()
-  const unreadBad = alerts.filter(a => a.status === 'Bad').length
+  const { running, backendAlerts } = useSimulation()
+  const alertCount = backendAlerts.filter(a => !a.resolved && a.status !== 'ack').length
 
   return (
     <aside style={{
@@ -58,14 +58,14 @@ export default function Sidebar() {
             })}>
             <span style={{ fontSize: 15 }}>{icon}</span>
             {label}
-            {label === 'Alerts' && unreadBad > 0 && (
+            {label === 'Alerts' && alertCount > 0 && (
               <span style={{
                 marginLeft: 'auto', background: '#FF3B30', color: '#fff',
                 borderRadius: '50%', width: 18, height: 18, display: 'flex',
                 alignItems: 'center', justifyContent: 'center',
                 fontSize: 10, fontFamily: "'JetBrains Mono', monospace", fontWeight: 700,
               }}>
-                {Math.min(unreadBad, 9)}
+                {Math.min(alertCount, 9)}
               </span>
             )}
           </NavLink>
@@ -78,7 +78,6 @@ export default function Sidebar() {
       }}>
         © 2025 NEXUS MONITOR
       </div>
-      <style>{`@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }`}</style>
     </aside>
   )
 }

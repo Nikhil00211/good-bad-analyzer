@@ -83,10 +83,10 @@ export default function SensorDetail() {
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
             {[
-              { title: 'Temperature (°C)', key: 'temperature', color: '#FF9500' },
+              { title: 'Temperature (°C)', key: 'temperature', color: '#FF3B30' },
               { title: 'Current (A)',       key: 'current',     color: '#007AFF' },
               { title: 'RPM',              key: 'rpm',         color: '#34C759' },
-              { title: 'Vibration (mm/s)', key: 'vibration',   color: '#FF3B30' },
+              { title: 'Vibration (mm/s)', key: 'vibration',   color: '#FF9500' },
             ].map(({ title, key, color }) => (
               <div key={key} style={{ background: '#FFFFFF', border: '1px solid #E5E5EA', borderRadius: 12, padding: 16, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
                 <div style={{ fontSize: 11, color: '#6E6E73', fontFamily: MONO, letterSpacing: 2, marginBottom: 10 }}>{title.toUpperCase()}</div>

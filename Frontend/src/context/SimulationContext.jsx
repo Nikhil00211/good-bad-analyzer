@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState, useCallback } from 'react'
-import { getMachines, getRealtime } from '../services/api'
+import { getMachines, getRealtime, getAlerts } from '../services/api'
 
 const SimulationContext = createContext(null)
 
@@ -10,6 +10,7 @@ export function SimulationProvider({ children }) {
   const [readings, setReadings] = useState({})      // { machineId: latestReading }
   const [histories, setHistories] = useState({})    // { machineId: [readings...] }
   const [running, setRunning] = useState(false)
+  const [backendAlerts, setBackendAlerts] = useState([])
   const [alerts, setAlerts] = useState([])          // live alerts from simulation
   const intervalRef = useRef(null)
   const machinesRef = useRef([])
@@ -29,6 +30,15 @@ export function SimulationProvider({ children }) {
       .catch(() => {})
   }, [])
 
+  // Poll backend alerts every 5 s for sidebar badge + count accuracy
+  useEffect(() => {
+    const load = () =>
+      getAlerts().then(r => setBackendAlerts(r.data.data || [])).catch(() => {})
+    load()
+    const t = setInterval(load, 5000)
+    return () => clearInterval(t)
+  }, [])
+
   const fetchAll = useCallback(() => {
     const ms = machinesRef.current
     if (!ms.length) return
@@ -44,9 +54,12 @@ export function SimulationProvider({ children }) {
               [m.id]: [...old, reading].slice(-MAX_HISTORY),
             }
           })
-          // Add live alert if status is Bad or Warning
+          // Add live alert only when status changes (no spam for repeated Bad/Warning)
           if (reading.status === 'Bad' || reading.status === 'Warning') {
             setAlerts(prev => {
+              // Deduplicate: skip if the most recent alert for this machine has the same status
+              const lastForMachine = prev.find(a => a.machineId === m.id)
+              if (lastForMachine && lastForMachine.status === reading.status) return prev
               const alert = {
                 id: Date.now() + m.id,
                 machineId: m.id,
@@ -94,6 +107,7 @@ export function SimulationProvider({ children }) {
     running,
     setRunning,
     alerts,
+    backendAlerts,
     refreshMachines,
   }
 

@@ -1,4 +1,4 @@
-# Nexus Monitor 
+# Nexus Monitor
 
 A professional real-time machine monitoring dashboard with ML-powered predictions, global simulation state, and a full device management system.
 

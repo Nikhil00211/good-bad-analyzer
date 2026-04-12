@@ -18,6 +18,8 @@ export const acknowledgeAlert     = (id)      => api.post(`/alerts/${id}/acknowl
 export const ackAlert             = (id)      => api.put(`/alerts/${id}/ack`)
 export const getAnalytics         = ()        => api.get('/analytics')
 export const getMachineAnalytics  = (id)      => api.get(`/analytics/machine/${id}`)
+export const simulateBadUsage     = (id)      => api.put(`/machines/${id}/simulate-bad`)
+export const simulateAlert        = ()        => api.put('/simulate-alert')
 
 export default api
 

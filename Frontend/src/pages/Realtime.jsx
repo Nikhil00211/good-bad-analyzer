@@ -30,11 +30,21 @@ export default function Realtime() {
     }
   }, [history, replayMode, replayIdx])
 
-  const mkDs = (label, data) => ({
-    label, data, borderColor: '#007AFF',
-    backgroundColor: 'rgba(0,122,255,0.06)',
-    borderWidth: 2, pointRadius: 0, tension: 0.4, fill: true,
-  })
+  const METRIC_COLORS = {
+    'Temperature (°C)': '#FF3B30',
+    'Current (A)':      '#007AFF',
+    'RPM':              '#34C759',
+    'Vibration (mm/s)': '#FF9500',
+  }
+
+  const mkDs = (label, data) => {
+    const color = METRIC_COLORS[label] || '#007AFF'
+    return {
+      label, data, borderColor: color,
+      backgroundColor: color + '18',
+      borderWidth: 2, pointRadius: 0, tension: 0.4, fill: true,
+    }
+  }
 
   const handleStart = () => { setRunning(true); addToast('Simulation started', 'good') }
   const handleStop  = () => { setRunning(false); addToast('Simulation paused', 'info') }
@@ -199,7 +209,7 @@ export default function Realtime() {
           </div>
         </div>
       )}
-      <style>{`@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }`}</style>
+      <style>{`@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0} }`}</style>
     </div>
   )
 }

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
-import { getMachine, getMachineAlerts, getMachineAnalytics } from '../services/api'
+import { getMachine, getMachineAlerts, getMachineAnalytics, simulateBadUsage } from '../services/api'
 import Card from '../components/Card'
 
 const MONO = "'JetBrains Mono', monospace"
@@ -11,12 +11,22 @@ export default function MachineDetail() {
   const [machine, setMachine] = useState(null)
   const [alerts, setAlerts] = useState([])
   const [analytics, setAnalytics] = useState(null)
+  const [badUsageActive, setBadUsageActive] = useState(false)
 
   useEffect(() => {
     getMachine(id).then(r => setMachine(r.data.data)).catch(() => {})
     getMachineAlerts(id).then(r => setAlerts(r.data.data || [])).catch(() => {})
     getMachineAnalytics(id).then(r => setAnalytics(r.data.data)).catch(() => {})
   }, [id])
+
+  const handleSimulateBad = () => {
+    simulateBadUsage(id)
+      .then(() => {
+        setBadUsageActive(true)
+        setTimeout(() => setBadUsageActive(false), 62000) // ~30 ticks × 2s + buffer
+      })
+      .catch(() => {})
+  }
 
   if (!machine) return <div style={{ paddingTop: 70, color: '#6E6E73', fontFamily: MONO }}>Loading...</div>
 
@@ -90,6 +100,14 @@ export default function MachineDetail() {
           background: '#FF9500', border: 'none', color: '#FFFFFF',
           padding: '8px 20px', borderRadius: 10, cursor: 'pointer', fontFamily: MONO, fontSize: 12, letterSpacing: 1
         }}>⬡ COMPONENTS</button>
+        <button onClick={handleSimulateBad} disabled={badUsageActive} style={{
+          background: badUsageActive ? 'rgba(255,59,48,0.15)' : 'rgba(255,59,48,0.08)',
+          border: `1px solid #FF3B30`, color: '#FF3B30',
+          padding: '8px 20px', borderRadius: 10, cursor: badUsageActive ? 'default' : 'pointer',
+          fontFamily: MONO, fontSize: 12, letterSpacing: 1, opacity: badUsageActive ? 0.7 : 1,
+        }}>
+          {badUsageActive ? '⚠ OVERLOAD ACTIVE…' : '⚠ SIMULATE BAD USAGE'}
+        </button>
       </div>
 
       {/* Recent Alerts */}

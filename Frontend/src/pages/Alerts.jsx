@@ -319,6 +319,12 @@ export default function Alerts() {
                 <div style={{ fontSize: 10, color: '#6E6E73', fontFamily: MONO, marginBottom: 3 }}>
                   {a.machine_name}
                 </div>
+                {a.reason && (
+                  <p style={{ color: '#6E6E73', fontSize: 12, margin: '4px 0 0' }}>{a.reason}</p>
+                )}
+                {a.recommendation && (
+                  <p style={{ color: '#007AFF', fontSize: 12, margin: '4px 0 0' }}>AI Recommendation: {a.recommendation}</p>
+                )}
                 <TimestampRow label="🕐 Created:"    iso={a.created_at || a.timestamp} color="#6E6E73" />
                 <TimestampRow label="✅ Recovered:"  iso={a.resolved_at}               color="#34C759" />
                 <TimestampRow label="✓  Acked:"      iso={a.acknowledged_at}           color="#007AFF" />
