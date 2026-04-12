@@ -1,4 +1,4 @@
-# Nexus Monitor v2.0
+# Nexus Monitor 
 
 A professional real-time machine monitoring dashboard with ML-powered predictions, global simulation state, and a full device management system.
 
@@ -11,6 +11,8 @@ A professional real-time machine monitoring dashboard with ML-powered prediction
 ### Backend
 ```bash
 cd Backend
+python -3.12 -m venv venv
+venv\Scripts\activate
 pip install -r requirements.txt
 uvicorn main:app --reload
 ```
