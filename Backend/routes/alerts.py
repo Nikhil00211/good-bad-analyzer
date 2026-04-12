@@ -36,7 +36,6 @@ def get_machine_alerts(machine_id: int):
     return ok(list(reversed(filtered[-20:])))
 
 
-# ── Legacy POST endpoint (kept for backward compat) ──────────────────────────
 @router.post("/alerts/{alert_id}/acknowledge")
 def acknowledge_alert_legacy(alert_id: int):
     for alert in alerts:
@@ -48,7 +47,6 @@ def acknowledge_alert_legacy(alert_id: int):
     raise HTTPException(status_code=404, detail="Alert not found")
 
 
-# ── Primary PUT ACK endpoint ──────────────────────────────────────────────────
 @router.put("/alerts/{alert_id}/ack")
 def acknowledge_alert(alert_id: int):
     """

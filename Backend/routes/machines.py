@@ -37,7 +37,6 @@ def normalize(text: str) -> str:
 
 @router.post("/machines")
 def create_machine(body: MachineCreate):
-    # ── Duplicate guard (alphanumeric-normalised, case-insensitive) ─────────
     norm_name     = normalize(body.name)
     norm_location = normalize(body.location)
 
@@ -48,7 +47,6 @@ def create_machine(body: MachineCreate):
                 status_code=400,
                 detail="Device already exists on this floor"
             )
-    # ────────────────────────────────────────────────────────────────────────
 
     new_id = get_next_id()
     machine = {

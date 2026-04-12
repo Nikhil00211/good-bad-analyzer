@@ -8,13 +8,6 @@ from schemas.response import ok
 
 router = APIRouter()
 
-
-# ── AI insight generator (single source of truth — mirrors Dashboard logic) ──
-#
-# Dashboard builds:  f"{m.name}: {r.reason}"  where r.reason comes from
-# predictor.predict().  We use that SAME predictor output here so alerts and
-# the dashboard always show identical, multi-metric contextual text.
-
 def generate_ai_insight(machine_name: str, sensors: dict, prediction: dict) -> dict:
     """
     Build a (reason, recommendation) pair in the same format as the Dashboard
@@ -32,11 +25,9 @@ def generate_ai_insight(machine_name: str, sensors: dict, prediction: dict) -> d
     vibration = sensors.get("vibration", 0)
     rpm       = sensors.get("rpm", 1750)
 
-    # ── reason: use predictor output directly (same as Dashboard r.reason) ──
     pred_reason = prediction.get("reason", "Abnormal readings detected")
     reason = f"{machine_name}: {pred_reason}"
 
-    # ── recommendation: contextual, multi-metric (mirrors Dashboard style) ──
     issues = []
     if temp > 85:
         issues.append("critical overheating")
@@ -81,14 +72,12 @@ def generate_ai_insight(machine_name: str, sensors: dict, prediction: dict) -> d
     return {"reason": reason, "recommendation": recommendation}
 
 
-# ── State targets per machine mode ────────────────────────────────────────────
 STATE_TARGETS = {
     "normal":   {"temperature": 45.0, "current": 5.5,  "rpm": 1750.0, "vibration": 2.0},
     "high":     {"temperature": 65.0, "current": 8.5,  "rpm": 1720.0, "vibration": 5.0},
     "overload": {"temperature": 85.0, "current": 13.5, "rpm": 1640.0, "vibration": 9.0},
 }
 
-# ── Value clamp ranges ────────────────────────────────────────────────────────
 STATE_RANGES = {
     "temperature": (20.0, 110.0),
     "current":     (0.0,  20.0),
@@ -96,7 +85,6 @@ STATE_RANGES = {
     "vibration":   (0.0,  15.0),
 }
 
-# ── Noise scales per metric ───────────────────────────────────────────────────
 NOISE = {
     "temperature": 0.8,
     "current":     0.3,
@@ -104,7 +92,6 @@ NOISE = {
     "vibration":   0.2,
 }
 
-# Per-machine simulation state
 _machine_state: dict = {}
 
 
@@ -118,7 +105,7 @@ def _get_state(machine_id: int) -> dict:
         _machine_state[machine_id] = {
             "state":          "normal",
             "override":       False,
-            "override_until": 0.0,   # epoch seconds; 0 = not active
+            "override_until": 0.0,   
             "tick":           0,
             "temperature": STATE_TARGETS["normal"]["temperature"],
             "current":     STATE_TARGETS["normal"]["current"],
@@ -132,16 +119,11 @@ def simulate_reading(machine_id: int) -> dict:
     state = _get_state(machine_id)
     state["tick"] += 1
 
-    # ── Auto-recovery: wall-clock check (independent of polling frequency) ──────
     if state["override"] and time.time() >= state["override_until"]:
         state["override"] = False
         state["state"]    = "normal"
 
-    # ── Gradual value update toward state target ──────────────────────────────
     if state["override"]:
-        # During override: directly assign threshold-exceeding values so alerts
-        # fire on the VERY FIRST poll (bypasses slow smoothing).
-        # Small noise keeps readings realistic; smoothing resumes on recovery.
         state["temperature"] = 90.0 + random.uniform(-0.5,  0.5)
         state["current"]     = 14.0 + random.uniform(-0.2,  0.2)
         state["rpm"]         = 1630.0 + random.uniform(-5.0, 5.0)
@@ -171,7 +153,7 @@ def simulate_reading(machine_id: int) -> dict:
         "scenario":   scenario,
     }
 
-    # ── ML prediction ─────────────────────────────────────────────────────────
+    #  ML prediction
     prediction = predict({
         "temperature": temperature,
         "current":     current,
@@ -183,7 +165,7 @@ def simulate_reading(machine_id: int) -> dict:
     reading["method"]     = prediction["method"]
     reading["reason"]     = prediction["reason"]
 
-    # ── Predictive warning ────────────────────────────────────────────────────
+    # Predictive warning
     history_list = sensor_history.get(machine_id, [])
     prediction_warning = None
     if len(history_list) >= 5:
@@ -202,7 +184,7 @@ def simulate_reading(machine_id: int) -> dict:
 
     add_sensor_reading(machine_id, reading)
 
-    # ── Alert creation / resolution ───────────────────────────────────────────
+    # Alert creation / resolution
     machine = next(
         (m for m in machines if m["id"] == machine_id),
         {"name": f"Machine {machine_id}"},
@@ -243,7 +225,6 @@ def simulate_reading(machine_id: int) -> dict:
     return reading
 
 
-# ── Endpoints ─────────────────────────────────────────────────────────────────
 
 @router.get("/sensor/{machine_id}")
 def get_sensor(machine_id: int):
@@ -282,7 +263,7 @@ def simulate_bad(machine_id: int):
     state = _get_state(machine_id)
     state["state"]          = "overload"
     state["override"]       = True
-    state["override_until"] = time.time() + 60   # 60 s wall-clock
+    state["override_until"] = time.time() + 60   
 
     return ok({
         "machine_id":     machine_id,
@@ -305,18 +286,16 @@ def simulate_alert():
     if not machines:
         raise HTTPException(status_code=404, detail="No machines registered")
 
-    # Prefer a machine that is NOT already mid-override
     idle = [m for m in machines if not _get_state(m["id"]).get("override", False)]
     target = random.choice(idle) if idle else random.choice(machines)
 
     machine_id = target["id"]
     state = _get_state(machine_id)
-    # Resolve any lingering unresolved alerts so add_alert dedup allows a
-    # fresh alert on the very next poll — one new alert per button click.
+    
     resolve_machine_alerts(machine_id)
     state["state"]          = "overload"
     state["override"]       = True
-    state["override_until"] = time.time() + 4   # 4 s wall-clock — polling-independent
+    state["override_until"] = time.time() + 4   
 
     return ok({
         "machine_id":     machine_id,

@@ -14,18 +14,18 @@ export default function MachineDetail() {
   const [badUsageActive, setBadUsageActive] = useState(false)
 
   useEffect(() => {
-    getMachine(id).then(r => setMachine(r.data.data)).catch(() => {})
-    getMachineAlerts(id).then(r => setAlerts(r.data.data || [])).catch(() => {})
-    getMachineAnalytics(id).then(r => setAnalytics(r.data.data)).catch(() => {})
+    getMachine(id).then(r => setMachine(r.data.data)).catch(() => { })
+    getMachineAlerts(id).then(r => setAlerts(r.data.data || [])).catch(() => { })
+    getMachineAnalytics(id).then(r => setAnalytics(r.data.data)).catch(() => { })
   }, [id])
 
   const handleSimulateBad = () => {
     simulateBadUsage(id)
       .then(() => {
         setBadUsageActive(true)
-        setTimeout(() => setBadUsageActive(false), 62000) // ~30 ticks × 2s + buffer
+        setTimeout(() => setBadUsageActive(false), 62000)
       })
-      .catch(() => {})
+      .catch(() => { })
   }
 
   if (!machine) return <div style={{ paddingTop: 70, color: '#6E6E73', fontFamily: MONO }}>Loading...</div>
@@ -48,7 +48,7 @@ export default function MachineDetail() {
       <div style={{ background: '#FFFFFF', border: '1px solid #E5E5EA', borderRadius: 14, padding: 18, marginBottom: 16, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16 }}>
           {[
-            ['Machine ID', `ID-${String(machine.id).padStart(3,'0')}`],
+            ['Machine ID', `ID-${String(machine.id).padStart(3, '0')}`],
             ['Name', machine.name],
             ['Type', machine.type],
             ['Location', machine.location],

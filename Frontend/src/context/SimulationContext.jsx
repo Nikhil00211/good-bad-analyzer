@@ -7,33 +7,30 @@ const MAX_HISTORY = 60
 
 export function SimulationProvider({ children }) {
   const [machines, setMachines] = useState([])
-  const [readings, setReadings] = useState({})      // { machineId: latestReading }
-  const [histories, setHistories] = useState({})    // { machineId: [readings...] }
+  const [readings, setReadings] = useState({})
+  const [histories, setHistories] = useState({})
   const [running, setRunning] = useState(false)
   const [backendAlerts, setBackendAlerts] = useState([])
-  const [alerts, setAlerts] = useState([])          // live alerts from simulation
+  const [alerts, setAlerts] = useState([])
   const intervalRef = useRef(null)
   const machinesRef = useRef([])
 
-  // Load machines once on mount
   useEffect(() => {
     getMachines()
       .then(r => {
         const ms = r.data.data
         setMachines(ms)
         machinesRef.current = ms
-        // Init histories
         const h = {}
         ms.forEach(m => { h[m.id] = [] })
         setHistories(h)
       })
-      .catch(() => {})
+      .catch(() => { })
   }, [])
 
-  // Poll backend alerts every 5 s for sidebar badge + count accuracy
   useEffect(() => {
     const load = () =>
-      getAlerts().then(r => setBackendAlerts(r.data.data || [])).catch(() => {})
+      getAlerts().then(r => setBackendAlerts(r.data.data || [])).catch(() => { })
     load()
     const t = setInterval(load, 5000)
     return () => clearInterval(t)
@@ -54,10 +51,8 @@ export function SimulationProvider({ children }) {
               [m.id]: [...old, reading].slice(-MAX_HISTORY),
             }
           })
-          // Add live alert only when status changes (no spam for repeated Bad/Warning)
           if (reading.status === 'Bad' || reading.status === 'Warning') {
             setAlerts(prev => {
-              // Deduplicate: skip if the most recent alert for this machine has the same status
               const lastForMachine = prev.find(a => a.machineId === m.id)
               if (lastForMachine && lastForMachine.status === reading.status) return prev
               const alert = {
@@ -73,7 +68,7 @@ export function SimulationProvider({ children }) {
             })
           }
         })
-        .catch(() => {})
+        .catch(() => { })
     })
   }, [])
 
@@ -97,7 +92,7 @@ export function SimulationProvider({ children }) {
         ms.forEach(m => { if (!h[m.id]) h[m.id] = [] })
         return h
       })
-    }).catch(() => {})
+    }).catch(() => { })
   }, [])
 
   const value = {

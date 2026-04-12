@@ -10,10 +10,8 @@ ChartJS.register(
   BarElement, ArcElement, Title, Tooltip, Legend, Filler
 )
 
-// ── System-wide font ──────────────────────────────────────────────────────────
 const FONT = "'JetBrains Mono', monospace"
 
-// ── iOS-style light-theme base options ───────────────────────────────────────
 const baseOpts = {
   responsive: true,
   maintainAspectRatio: false,
@@ -33,7 +31,7 @@ const baseOpts = {
       titleColor: '#FFFFFF',
       bodyColor: '#AEAEB2',
       titleFont: { family: FONT, size: 11, weight: '600' },
-      bodyFont:  { family: FONT, size: 11 },
+      bodyFont: { family: FONT, size: 11 },
       padding: 10,
       cornerRadius: 8,
     }
@@ -86,10 +84,9 @@ export function BarChart({ labels, datasets, height = 200 }) {
   )
 }
 
-// ── Donut uses semantic Good/Warning/Bad palette ──────────────────────────────
 const DONUT_DEFAULTS = {
-  bg:     ['rgba(52,199,89,0.65)', 'rgba(255,149,0,0.65)', 'rgba(255,59,48,0.65)'],
-  border: ['#34C759',              '#FF9500',               '#FF3B30'             ],
+  bg: ['rgba(52,199,89,0.65)', 'rgba(255,149,0,0.65)', 'rgba(255,59,48,0.65)'],
+  border: ['#34C759', '#FF9500', '#FF3B30'],
 }
 
 export function DonutChart({ labels, data, colors, height = 200 }) {
@@ -101,7 +98,7 @@ export function DonutChart({ labels, data, colors, height = 200 }) {
           datasets: [{
             data,
             backgroundColor: colors || DONUT_DEFAULTS.bg,
-            borderColor:      DONUT_DEFAULTS.border,
+            borderColor: DONUT_DEFAULTS.border,
             borderWidth: 1,
           }]
         }}

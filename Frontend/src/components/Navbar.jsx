@@ -25,10 +25,9 @@ export default function Navbar() {
       addToast(`⚠ Alert triggered on ${machine_name} — overload active ~50 s`, 'bad', 5000)
     } catch {
       addToast('Could not reach backend — is the server running?', 'warning')
-      setSimulating(false)   // re-enable immediately on error so user can retry
+      setSimulating(false)
       return
     }
-    // Lock button for the override duration (4 s) plus one polling cycle buffer
     setTimeout(() => setSimulating(false), 6000)
   }
 
@@ -41,7 +40,7 @@ export default function Navbar() {
     }}>
       {/* Brand */}
       <div style={{ fontFamily: MONO, color: '#007AFF', fontSize: 13, letterSpacing: 1.5, fontWeight: 600 }}>
-        ⬡ NEXUS MONITOR <span style={{ color: '#6E6E73', fontSize: 11 }}>v2.0</span>
+        ⬡ NEXUS MONITOR
       </div>
 
       {/* Controls */}

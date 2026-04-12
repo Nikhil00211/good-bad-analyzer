@@ -3,11 +3,11 @@ import { NavLink } from 'react-router-dom'
 import { useSimulation } from '../context/SimulationContext'
 
 const links = [
-  { to: '/',          icon: '⬡', label: 'Dashboard'  },
-  { to: '/machines',  icon: '⚙', label: 'Machines'   },
-  { to: '/realtime',  icon: '◉', label: 'Realtime'   },
-  { to: '/alerts',    icon: '⚠', label: 'Alerts'     },
-  { to: '/analytics', icon: '◈', label: 'Analytics'  },
+  { to: '/', icon: '⬡', label: 'Dashboard' },
+  { to: '/machines', icon: '⚙', label: 'Machines' },
+  { to: '/realtime', icon: '◉', label: 'Realtime' },
+  { to: '/alerts', icon: '⚠', label: 'Alerts' },
+  { to: '/analytics', icon: '◈', label: 'Analytics' },
 ]
 
 export default function Sidebar() {
@@ -76,7 +76,7 @@ export default function Sidebar() {
         padding: '14px 18px', borderTop: '1px solid #E5E5EA',
         color: '#6E6E73', fontSize: 10, fontFamily: "'JetBrains Mono', monospace",
       }}>
-        © 2025 NEXUS MONITOR
+        © 2026 NEXUS MONITOR
       </div>
     </aside>
   )

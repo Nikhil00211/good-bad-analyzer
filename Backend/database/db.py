@@ -1,7 +1,7 @@
 from datetime import datetime
 
-_next_machine_id = 5      # Start after existing machines
-_next_alert_id   = 1      # Independent counter — survives ring-buffer trimming
+_next_machine_id = 5      
+_next_alert_id   = 1      
 
 machines = [
     {"id": 1, "name": "Motor A",      "location": "Plant Floor 1", "type": "Induction Motor",   "status": "active", "group": "Motors"},
@@ -12,22 +12,6 @@ machines = [
 
 sensor_history = {1: [], 2: [], 3: [], 4: []}
 
-# ── Alert ring-buffer ─────────────────────────────────────────────────────────
-# Each alert:
-#   id          int           — unique, never reused
-#   machine_id  int
-#   machine_name str
-#   type        str           — "high_temperature" | "high_vibration" | "ml_bad"
-#   message     str
-#   severity    str           — "warning" | "critical"
-#   status      str           — "active" | "ack"
-#   resolved    bool          — True when the underlying condition cleared
-#   created_at  ISO str
-#   resolved_at ISO str | None
-#   acknowledged_at ISO str | None
-#   # legacy compat fields:
-#   timestamp   str           — same as created_at
-#   acknowledged bool         — same as (status == "ack")
 alerts = []
 
 
@@ -43,7 +27,6 @@ def _next_alert_id_val():
     return _next_alert_id - 1
 
 
-# ── Alert helpers ─────────────────────────────────────────────────────────────
 
 def find_active_alert(machine_id: int, alert_type: str):
     """
@@ -58,7 +41,7 @@ def find_active_alert(machine_id: int, alert_type: str):
     for a in alerts:
         if (a["machine_id"] == machine_id
                 and a["type"] == alert_type
-                and not a["resolved"]):   # ← status irrelevant; only resolved matters
+                and not a["resolved"]):   
             return a
     return None
 
@@ -71,28 +54,25 @@ def add_alert(machine_id: int, machine_name: str, alert_type: str, message: str,
     """
     existing = find_active_alert(machine_id, alert_type)
     if existing:
-        return existing   # de-dupe: do nothing
+        return existing   
 
     now = datetime.now().isoformat()
     alert = {
-        # ── canonical fields ──────────────────────────────────────────
         "id":               _next_alert_id_val(),
         "machine_id":       machine_id,
         "machine_name":     machine_name,
         "type":             alert_type,
         "message":          message,
         "severity":         severity,
-        "status":           "active",   # "active" | "ack"
+        "status":           "active",   
         "resolved":         False,
         "created_at":       now,
         "resolved_at":      None,
         "acknowledged_at":  None,
-        # ── legacy compat (older frontend references) ─────────────────
         "timestamp":        now,
         "acknowledged":     False,
     }
     alerts.append(alert)
-    # Keep ring-buffer bounded — trim oldest when over 200
     if len(alerts) > 200:
         alerts.pop(0)
     return alert
