@@ -180,7 +180,7 @@ NexusMonitor/
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/Nikhil00211/good-bad-analyzer
+git clone https://github.com/Nikhil00211/good-bad-analyzer.git
 cd good-bad-analyzer
 ```
 
