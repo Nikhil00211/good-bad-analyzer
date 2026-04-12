@@ -104,6 +104,15 @@ Each classification includes:
 
 ---
 
+## Screenshots
+
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/c4328e89-ad7f-4ad7-afd1-5b77ed07d26a" />
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/1721c00b-5c49-4fdf-bc6d-f8f46050e2d2" />
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/4020cec6-96dd-4f3b-92f3-2f4707c3528d" />
+<img width="1919" height="1079" alt="image" src="https://github.com/user-attachments/assets/eecf6275-23ac-4268-ae49-318e5cf09fed" />
+
+---
+
 ## Tech Stack
 
 | Layer | Technology |
