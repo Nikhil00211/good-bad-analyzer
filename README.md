@@ -58,6 +58,13 @@ Each classification includes:
 
 ---
 
+## Core Innovation
+
+- Unlike traditional monitoring systems, Nexus Monitor identifies improper machine usage patterns even when individual sensor values remain within acceptable limits.
+- By combining ML classification with short-term trend analysis, the system detects gradual degradation before it becomes a critical failure.
+
+---
+
 ## Key Features
 
 - **Real-time dashboard** — live sensor readings, ML classification, system health score
