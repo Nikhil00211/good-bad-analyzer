@@ -3,6 +3,8 @@ import { getAnalytics } from '../services/api'
 import { DonutChart, BarChart } from '../components/Chart'
 import Card from '../components/Card'
 
+const MONO = "'JetBrains Mono', monospace"
+
 export default function Analytics() {
   const [data, setData] = useState(null)
 
@@ -10,7 +12,7 @@ export default function Analytics() {
     getAnalytics().then(r => setData(r.data.data)).catch(() => {})
   }, [])
 
-  if (!data) return <div style={{ paddingTop: 70, color: '#5a6478', fontFamily: 'Share Tech Mono' }}>Loading...</div>
+  if (!data) return <div style={{ paddingTop: 70, color: '#6E6E73', fontFamily: MONO }}>Loading...</div>
 
   const perMachine = data.per_machine || []
 
@@ -28,8 +30,8 @@ export default function Analytics() {
 
       <div className="grid-2" style={{ marginBottom: 20 }}>
         {/* Donut */}
-        <div style={{ background: '#111318', border: '1px solid #1e2530', borderRadius: 4, padding: 18 }}>
-          <div style={{ fontSize: 11, color: '#5a6478', fontFamily: 'Share Tech Mono', letterSpacing: 2, marginBottom: 14 }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid #E5E5EA', borderRadius: 14, padding: 18, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+          <div style={{ fontSize: 11, color: '#6E6E73', fontFamily: MONO, letterSpacing: 2, marginBottom: 14 }}>
             STATUS DISTRIBUTION
           </div>
           {data.total_readings > 0 ? (
@@ -39,15 +41,15 @@ export default function Analytics() {
               height={240}
             />
           ) : (
-            <div style={{ height: 240, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#5a6478', fontFamily: 'Share Tech Mono', fontSize: 12 }}>
+            <div style={{ height: 240, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6E6E73', fontFamily: MONO, fontSize: 12 }}>
               NO DATA — START REALTIME MONITORING
             </div>
           )}
         </div>
 
         {/* Per-machine bars */}
-        <div style={{ background: '#111318', border: '1px solid #1e2530', borderRadius: 4, padding: 18 }}>
-          <div style={{ fontSize: 11, color: '#5a6478', fontFamily: 'Share Tech Mono', letterSpacing: 2, marginBottom: 14 }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid #E5E5EA', borderRadius: 14, padding: 18, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+          <div style={{ fontSize: 11, color: '#6E6E73', fontFamily: MONO, letterSpacing: 2, marginBottom: 14 }}>
             GOOD % PER MACHINE
           </div>
           {perMachine.length > 0 ? (
@@ -56,14 +58,18 @@ export default function Analytics() {
               datasets={[{
                 label: 'Good %',
                 data: perMachine.map(m => m.good_pct),
-                backgroundColor: perMachine.map(m => m.good_pct > 70 ? 'rgba(0,230,118,0.6)' : m.good_pct > 40 ? 'rgba(255,171,0,0.6)' : 'rgba(255,23,68,0.6)'),
-                borderColor: perMachine.map(m => m.good_pct > 70 ? '#00e676' : m.good_pct > 40 ? '#ffab00' : '#ff1744'),
+                backgroundColor: perMachine.map(m =>
+                  m.good_pct > 70 ? 'rgba(52,199,89,0.55)' : m.good_pct > 40 ? 'rgba(255,149,0,0.55)' : 'rgba(255,59,48,0.55)'
+                ),
+                borderColor: perMachine.map(m =>
+                  m.good_pct > 70 ? '#34C759' : m.good_pct > 40 ? '#FF9500' : '#FF3B30'
+                ),
                 borderWidth: 1,
               }]}
               height={240}
             />
           ) : (
-            <div style={{ height: 240, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#5a6478', fontFamily: 'Share Tech Mono', fontSize: 12 }}>
+            <div style={{ height: 240, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#6E6E73', fontFamily: MONO, fontSize: 12 }}>
               NO DATA
             </div>
           )}
@@ -83,28 +89,30 @@ export default function Analytics() {
 
       {/* Per-machine table */}
       {perMachine.length > 0 && (
-        <div style={{ background: '#111318', border: '1px solid #1e2530', borderRadius: 4, padding: 18 }}>
-          <div style={{ fontSize: 11, color: '#5a6478', fontFamily: 'Share Tech Mono', letterSpacing: 2, marginBottom: 12 }}>
+        <div style={{ background: '#FFFFFF', border: '1px solid #E5E5EA', borderRadius: 14, padding: 18, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+          <div style={{ fontSize: 11, color: '#6E6E73', fontFamily: MONO, letterSpacing: 2, marginBottom: 12 }}>
             PER MACHINE BREAKDOWN
           </div>
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid #1e2530' }}>
+              <tr style={{ borderBottom: '1px solid #E5E5EA' }}>
                 {['Machine', 'Readings', 'Last Status', 'Last Temp', 'Last RPM', 'Good %', 'Bad %'].map(h => (
-                  <th key={h} style={{ padding: '8px 12px', textAlign: 'left', color: '#5a6478', fontSize: 10, fontFamily: 'Share Tech Mono', letterSpacing: 1 }}>{h}</th>
+                  <th key={h} style={{ padding: '8px 12px', textAlign: 'left', color: '#6E6E73', fontSize: 10, fontFamily: MONO, letterSpacing: 1 }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {perMachine.map(m => (
-                <tr key={m.machine_id} style={{ borderBottom: '1px solid #0d1017' }}>
-                  <td style={{ padding: '10px 12px', fontWeight: 600 }}>{m.machine_name}</td>
-                  <td style={{ padding: '10px 12px', fontFamily: 'Share Tech Mono', color: '#5a6478' }}>{m.readings}</td>
+                <tr key={m.machine_id} style={{ borderBottom: '1px solid #F2F2F7' }}
+                  onMouseEnter={e => e.currentTarget.style.background = '#F2F2F7'}
+                  onMouseLeave={e => e.currentTarget.style.background = 'transparent'}>
+                  <td style={{ padding: '10px 12px', fontWeight: 600, color: '#1C1C1E' }}>{m.machine_name}</td>
+                  <td style={{ padding: '10px 12px', fontFamily: MONO, color: '#6E6E73' }}>{m.readings}</td>
                   <td style={{ padding: '10px 12px' }}><span className={`badge badge-${m.last_status.toLowerCase()}`}>{m.last_status}</span></td>
-                  <td style={{ padding: '10px 12px', fontFamily: 'Share Tech Mono' }}>{m.last_temp}°C</td>
-                  <td style={{ padding: '10px 12px', fontFamily: 'Share Tech Mono' }}>{m.last_rpm}</td>
-                  <td style={{ padding: '10px 12px', fontFamily: 'Share Tech Mono', color: '#00e676' }}>{m.good_pct}%</td>
-                  <td style={{ padding: '10px 12px', fontFamily: 'Share Tech Mono', color: '#ff1744' }}>{m.bad_pct}%</td>
+                  <td style={{ padding: '10px 12px', fontFamily: MONO, color: '#1C1C1E' }}>{m.last_temp}°C</td>
+                  <td style={{ padding: '10px 12px', fontFamily: MONO, color: '#1C1C1E' }}>{m.last_rpm}</td>
+                  <td style={{ padding: '10px 12px', fontFamily: MONO, color: '#34C759', fontWeight: 600 }}>{m.good_pct}%</td>
+                  <td style={{ padding: '10px 12px', fontFamily: MONO, color: '#FF3B30', fontWeight: 600 }}>{m.bad_pct}%</td>
                 </tr>
               ))}
             </tbody>

@@ -1,9 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from models.predictor import train_model
+from routes import machines, sensors, alerts, analytics
 
-app = FastAPI()
+app = FastAPI(title="Nexus Monitor", version="2.0.0")
 
-# CORS
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -12,29 +13,16 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# ✅ Home API
+app.include_router(machines.router)
+app.include_router(sensors.router)
+app.include_router(alerts.router)
+app.include_router(analytics.router)
+
+@app.on_event("startup")
+def startup():
+    train_model()
+    print("[Server] Nexus Monitor API ready at http://localhost:8000")
+
 @app.get("/")
-def home():
-    return {"message": "Backend is running 🚀"}
-
-# ✅ Predict API
-@app.post("/predict")
-def predict(data: dict):
-    temp = data["temperature"]
-    cpu = data["cpu"]
-    hours = data["hours"]
-
-    if temp > 80 and hours > 5:
-        return {"status": "Bad", "reason": "High temp & long usage"}
-    elif cpu < 60:
-        return {"status": "Good", "reason": "Normal usage"}
-    else:
-        return {"status": "Warning", "reason": "Moderate usage"}
-
-# ✅ New API
-@app.get("/machines")
-def machines():
-    return [
-        {"name": "Machine A", "status": "Good"},
-        {"name": "Machine B", "status": "Bad"}
-    ]
+def root():
+    return {"message": "Nexus Monitor API", "status": "running", "version": "2.0.0"}

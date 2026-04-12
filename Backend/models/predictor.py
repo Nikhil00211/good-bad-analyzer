@@ -67,6 +67,17 @@ def predict(data: dict) -> dict:
     rpm = data.get("rpm", 1750)
     vibration = data.get("vibration", 2)
 
+    # Build reasons
+    reasons = []
+    if temp > 80: reasons.append(f"critical temperature ({temp}°C)")
+    elif temp > 60: reasons.append(f"elevated temperature ({temp}°C)")
+    if current > 10: reasons.append(f"high current draw ({current}A)")
+    elif current > 7: reasons.append(f"moderate current ({current}A)")
+    if vibration > 6: reasons.append(f"excessive vibration ({vibration} mm/s)")
+    elif vibration > 4: reasons.append(f"elevated vibration ({vibration} mm/s)")
+    if rpm < 200: reasons.append(f"near stall RPM ({rpm})")
+    elif rpm < 1680: reasons.append(f"below nominal RPM ({rpm})")
+
     # Fallback rule-based logic
     if _model is None:
         if temp > 80 or current > 10 or vibration > 6 or rpm < 200:
@@ -75,7 +86,8 @@ def predict(data: dict) -> dict:
             label = "Warning"
         else:
             label = "Good"
-        return {"label": label, "confidence": 0.75, "method": "rule-based"}
+        reason = ", ".join(reasons) if reasons else "All parameters nominal"
+        return {"label": label, "confidence": 0.75, "method": "rule-based", "reason": reason}
 
     features = np.array([[temp, current, rpm, vibration]])
     pred_enc = _model.predict(features)[0]
@@ -83,4 +95,16 @@ def predict(data: dict) -> dict:
     label = _label_encoder.inverse_transform([pred_enc])[0]
     confidence = float(np.max(proba))
 
-    return {"label": label, "confidence": round(confidence, 3), "method": "ml"}
+    if label == "Good":
+        reason = "All parameters within normal operating range"
+    elif not reasons:
+        reason = "Marginal sensor readings detected"
+    else:
+        reason = "Detected: " + ", ".join(reasons)
+
+    return {
+        "label": label,
+        "confidence": round(confidence, 3),
+        "method": "ml",
+        "reason": reason,
+    }

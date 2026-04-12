@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { getMachine, getRealtime } from '../services/api'
 
+const MONO = "'JetBrains Mono', monospace"
+
 const COMPONENTS = [
   { id: 'bearing',  name: 'Bearing Assembly',  icon: '◎', checkFn: r => r.vibration > 6 ? 'Bad' : r.vibration > 4 ? 'Warning' : 'Good' },
   { id: 'motor',    name: 'Motor Windings',     icon: '⚙', checkFn: r => r.current > 10 ? 'Bad' : r.current > 7 ? 'Warning' : 'Good' },
@@ -22,15 +24,14 @@ export default function Components() {
     getRealtime(id).then(r => setReading(r.data.data)).catch(() => {})
   }, [id])
 
-  const statusColor = s => s === 'Good' ? '#00e676' : s === 'Warning' ? '#ffab00' : '#ff1744'
-  const statusBg    = s => s === 'Good' ? 'rgba(0,230,118,0.08)' : s === 'Warning' ? 'rgba(255,171,0,0.08)' : 'rgba(255,23,68,0.08)'
+  const statusColor = s => s === 'Good' ? '#34C759' : s === 'Warning' ? '#FF9500' : '#FF3B30'
 
   return (
     <div style={{ paddingTop: 52 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <button onClick={() => navigate(`/machines/${id}`)} style={{
-          background: 'transparent', border: '1px solid #1e2530', color: '#5a6478',
-          padding: '4px 12px', borderRadius: 3, cursor: 'pointer', fontFamily: 'Share Tech Mono', fontSize: 11
+          background: '#E5E5EA', border: 'none', color: '#1C1C1E',
+          padding: '4px 12px', borderRadius: 8, cursor: 'pointer', fontFamily: MONO, fontSize: 11
         }}>← BACK</button>
         <div className="page-title" style={{ margin: 0, border: 'none', padding: 0 }}>
           ⬡ Components — {machine?.name}
@@ -38,8 +39,11 @@ export default function Components() {
       </div>
 
       {reading && (
-        <div style={{ background: '#111318', border: '1px solid #1e2530', borderRadius: 4, padding: 14, marginBottom: 20,
-          display: 'flex', gap: 24, flexWrap: 'wrap', fontFamily: 'Share Tech Mono', fontSize: 12 }}>
+        <div style={{
+          background: '#FFFFFF', border: '1px solid #E5E5EA', borderRadius: 14, padding: 14, marginBottom: 20,
+          display: 'flex', gap: 24, flexWrap: 'wrap', fontFamily: MONO, fontSize: 12,
+          boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
+        }}>
           {[
             ['TEMP', `${reading.temperature}°C`],
             ['CURRENT', `${reading.current}A`],
@@ -48,8 +52,8 @@ export default function Components() {
             ['ML STATUS', reading.status],
           ].map(([k, v]) => (
             <div key={k}>
-              <span style={{ color: '#5a6478' }}>{k}: </span>
-              <span style={{ color: '#00d4ff' }}>{v}</span>
+              <span style={{ color: '#6E6E73' }}>{k}: </span>
+              <span style={{ color: '#007AFF', fontWeight: 600 }}>{v}</span>
             </div>
           ))}
         </div>
@@ -59,29 +63,29 @@ export default function Components() {
         {COMPONENTS.map(comp => {
           const status = reading ? comp.checkFn(reading) : 'Good'
           const color  = statusColor(status)
-          const bg     = statusBg(status)
           return (
             <div key={comp.id} style={{
-              background: '#111318', border: `1px solid ${color}33`,
-              borderLeft: `3px solid ${color}`,
-              borderRadius: 4, padding: 18,
-              background: bg,
+              background: '#FFFFFF',
+              border: '1px solid #E5E5EA',
+              borderLeft: `4px solid ${color}`,
+              borderRadius: 14, padding: 18,
+              boxShadow: '0 2px 8px rgba(0,0,0,0.05)',
             }}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 }}>
                 <span style={{ fontSize: 24 }}>{comp.icon}</span>
                 <span className={`badge badge-${status.toLowerCase()}`}>{status}</span>
               </div>
-              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4 }}>{comp.name}</div>
-              <div style={{ fontSize: 11, color: '#5a6478', fontFamily: 'Share Tech Mono' }}>
+              <div style={{ fontSize: 16, fontWeight: 700, marginBottom: 4, color: '#1C1C1E' }}>{comp.name}</div>
+              <div style={{ fontSize: 11, color: '#6E6E73', fontFamily: MONO }}>
                 {status === 'Bad' ? '⚠ Requires immediate attention' :
                  status === 'Warning' ? '⚡ Monitor closely' : '✓ Operating normally'}
               </div>
               {reading && (
-                <div style={{ marginTop: 10, padding: '6px 10px', background: 'rgba(0,0,0,0.3)', borderRadius: 3 }}>
-                  <span style={{ fontFamily: 'Share Tech Mono', fontSize: 11, color: color }}>
+                <div style={{ marginTop: 10, padding: '8px 10px', background: '#F2F2F7', borderRadius: 8 }}>
+                  <span style={{ fontFamily: MONO, fontSize: 11, color }}>
                     Health: {status === 'Good' ? '100%' : status === 'Warning' ? '60%' : '25%'}
                   </span>
-                  <div style={{ marginTop: 4, height: 4, background: '#1e2530', borderRadius: 2 }}>
+                  <div style={{ marginTop: 4, height: 4, background: '#E5E5EA', borderRadius: 2 }}>
                     <div style={{
                       height: '100%', borderRadius: 2, background: color,
                       width: status === 'Good' ? '100%' : status === 'Warning' ? '60%' : '25%',

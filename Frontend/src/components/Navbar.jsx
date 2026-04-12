@@ -1,29 +1,51 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
+import { useSimulation } from '../context/SimulationContext'
 
 export default function Navbar() {
+  const { running, setRunning } = useSimulation()
+  const [time, setTime] = useState(new Date())
+
+  useEffect(() => {
+    const t = setInterval(() => setTime(new Date()), 1000)
+    return () => clearInterval(t)
+  }, [])
+
   return (
     <nav style={{
       position: 'fixed', top: 0, left: 220, right: 0, height: 52,
-      background: '#0d1017', borderBottom: '1px solid #1e2530',
+      background: '#FFFFFF', borderBottom: '1px solid #E5E5EA',
       display: 'flex', alignItems: 'center', padding: '0 24px',
       justifyContent: 'space-between', zIndex: 100,
     }}>
-      <div style={{ fontFamily: 'Share Tech Mono', color: '#00d4ff', fontSize: 13, letterSpacing: 2 }}>
-        ⬡ INDUSTRIAL MONITOR v1.0
+      <div style={{ fontFamily: "'JetBrains Mono', monospace", color: '#007AFF', fontSize: 13, letterSpacing: 1.5, fontWeight: 600 }}>
+        ⬡ NEXUS MONITOR <span style={{ color: '#6E6E73', fontSize: 11 }}>v2.0</span>
       </div>
-      <div style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
-        <span style={{ fontFamily: 'Share Tech Mono', fontSize: 12, color: '#5a6478' }}>
-          {new Date().toLocaleDateString('en-IN', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })}
+
+      <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+        <span style={{ fontFamily: "'JetBrains Mono', monospace", fontSize: 11, color: '#6E6E73' }}>
+          {time.toLocaleTimeString()} · {time.toLocaleDateString('en-IN', { weekday: 'short', month: 'short', day: 'numeric' })}
         </span>
-        <span style={{
-          display: 'inline-flex', alignItems: 'center', gap: 6,
-          background: 'rgba(0,230,118,0.1)', border: '1px solid #00e676',
-          borderRadius: 3, padding: '3px 10px', fontSize: 12,
-          fontFamily: 'Share Tech Mono', color: '#00e676'
-        }}>
-          <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#00e676', display: 'inline-block', animation: 'pulse 1.4s infinite' }} />
-          LIVE
-        </span>
+
+        <button
+          onClick={() => setRunning(r => !r)}
+          style={{
+            display: 'inline-flex', alignItems: 'center', gap: 6,
+            background: running ? 'rgba(255,59,48,0.08)' : 'rgba(52,199,89,0.08)',
+            border: `1px solid ${running ? '#FF3B30' : '#34C759'}`,
+            borderRadius: 10, padding: '4px 12px', fontSize: 11,
+            fontFamily: "'JetBrains Mono', monospace",
+            color: running ? '#FF3B30' : '#34C759',
+            cursor: 'pointer', transition: 'all 0.2s',
+          }}
+        >
+          <span style={{
+            width: 6, height: 6, borderRadius: '50%',
+            background: running ? '#FF3B30' : '#34C759',
+            display: 'inline-block',
+            animation: running ? 'pulse 1.2s infinite' : 'none',
+          }} />
+          {running ? '■ STOP SIM' : '▶ START SIM'}
+        </button>
       </div>
       <style>{`@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }`}</style>
     </nav>

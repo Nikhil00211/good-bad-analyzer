@@ -3,7 +3,7 @@ import math
 import time
 from datetime import datetime
 from fastapi import APIRouter, HTTPException
-from database.db import machines, sensor_history, add_sensor_reading, add_alert
+from database.db import machines, sensor_history, add_sensor_reading, add_alert, resolve_machine_alerts
 from models.predictor import predict
 from schemas.response import ok
 
@@ -82,21 +82,54 @@ def simulate_reading(machine_id: int) -> dict:
     reading["status"] = prediction["label"]
     reading["confidence"] = prediction["confidence"]
     reading["method"] = prediction["method"]
+    reading["reason"] = prediction["reason"]
+
+    # Predictive warning: check if trend is worsening over last 5 readings
+    history_list = sensor_history.get(machine_id, [])
+    prediction_warning = None
+    if len(history_list) >= 5:
+        recent = history_list[-5:]
+        bad_count = sum(1 for r in recent if r["status"] == "Bad")
+        warn_count = sum(1 for r in recent if r["status"] in ("Bad", "Warning"))
+        vib_trend = recent[-1]["vibration"] - recent[0]["vibration"]
+        temp_trend = recent[-1]["temperature"] - recent[0]["temperature"]
+        if bad_count >= 3:
+            prediction_warning = "Likely to fail in ~2 minutes — multiple Bad readings detected"
+        elif warn_count >= 4 and (vib_trend > 1 or temp_trend > 5):
+            prediction_warning = "Failure risk elevated — worsening sensor trend"
+        elif vib_trend > 2 and temp_trend > 8:
+            prediction_warning = "Sensor degradation detected — monitor closely"
+    reading["prediction_warning"] = prediction_warning
 
     # Store reading
     add_sensor_reading(machine_id, reading)
 
-    # Generate alerts
+    # ── Alert creation / resolution ──────────────────────────────────────────
+    # Rules:
+    #   • add_alert() is a no-op if an identical active+unresolved alert exists
+    #   • When all sensors read Good, resolve every open alert for this machine
     machine = next((m for m in machines if m["id"] == machine_id), {"name": f"Machine {machine_id}"})
+    problem_detected = False
+
     if reading["temperature"] > 75:
         add_alert(machine_id, machine["name"], "high_temperature",
                   f"High temperature: {reading['temperature']}°C", "critical")
+        problem_detected = True
+
     if prediction["label"] == "Bad":
         add_alert(machine_id, machine["name"], "ml_bad",
                   f"ML classified as Bad (confidence: {prediction['confidence']})", "critical")
+        problem_detected = True
+
     if reading["vibration"] > 6:
         add_alert(machine_id, machine["name"], "high_vibration",
                   f"High vibration: {reading['vibration']} mm/s", "warning")
+        problem_detected = True
+
+    # Machine returned to normal → resolve (not delete) any open alerts
+    if not problem_detected and reading["status"] == "Good":
+        resolve_machine_alerts(machine_id)
+    # ─────────────────────────────────────────────────────────────────────────
 
     return reading
 
@@ -108,6 +141,15 @@ def get_sensor(machine_id: int):
         raise HTTPException(status_code=404, detail="Machine not found")
     history = sensor_history.get(machine_id, [])
     return ok({"history": history[-20:], "machine": machine})
+
+
+@router.get("/machines/{machine_id}/history")
+def get_machine_history(machine_id: int):
+    machine = next((m for m in machines if m["id"] == machine_id), None)
+    if not machine:
+        raise HTTPException(status_code=404, detail="Machine not found")
+    history = sensor_history.get(machine_id, [])
+    return ok({"history": history, "machine": machine, "count": len(history)})
 
 
 @router.get("/realtime/{machine_id}")

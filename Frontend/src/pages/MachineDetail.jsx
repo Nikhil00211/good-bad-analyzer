@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { getMachine, getMachineAlerts, getMachineAnalytics } from '../services/api'
 import Card from '../components/Card'
 
+const MONO = "'JetBrains Mono', monospace"
+
 export default function MachineDetail() {
   const { id } = useParams()
   const navigate = useNavigate()
@@ -16,7 +18,7 @@ export default function MachineDetail() {
     getMachineAnalytics(id).then(r => setAnalytics(r.data.data)).catch(() => {})
   }, [id])
 
-  if (!machine) return <div style={{ paddingTop: 70, color: '#5a6478', fontFamily: 'Share Tech Mono' }}>Loading...</div>
+  if (!machine) return <div style={{ paddingTop: 70, color: '#6E6E73', fontFamily: MONO }}>Loading...</div>
 
   const stats = analytics?.stats || {}
 
@@ -24,8 +26,8 @@ export default function MachineDetail() {
     <div style={{ paddingTop: 52 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 20 }}>
         <button onClick={() => navigate('/machines')} style={{
-          background: 'transparent', border: '1px solid #1e2530', color: '#5a6478',
-          padding: '4px 12px', borderRadius: 3, cursor: 'pointer', fontFamily: 'Share Tech Mono', fontSize: 11
+          background: '#E5E5EA', border: 'none', color: '#1C1C1E',
+          padding: '4px 12px', borderRadius: 8, cursor: 'pointer', fontFamily: MONO, fontSize: 11
         }}>← BACK</button>
         <div className="page-title" style={{ margin: 0, border: 'none', padding: 0 }}>
           {machine.name}
@@ -33,7 +35,7 @@ export default function MachineDetail() {
       </div>
 
       {/* Machine Info */}
-      <div style={{ background: '#111318', border: '1px solid #1e2530', borderRadius: 4, padding: 18, marginBottom: 16 }}>
+      <div style={{ background: '#FFFFFF', border: '1px solid #E5E5EA', borderRadius: 14, padding: 18, marginBottom: 16, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3,1fr)', gap: 16 }}>
           {[
             ['Machine ID', `ID-${String(machine.id).padStart(3,'0')}`],
@@ -43,8 +45,8 @@ export default function MachineDetail() {
             ['Status', machine.status?.toUpperCase()],
           ].map(([k, v]) => (
             <div key={k}>
-              <div style={{ fontSize: 10, color: '#5a6478', fontFamily: 'Share Tech Mono', letterSpacing: 2, marginBottom: 4 }}>{k}</div>
-              <div style={{ fontSize: 15, fontWeight: 600 }}>{v}</div>
+              <div style={{ fontSize: 10, color: '#6E6E73', fontFamily: MONO, letterSpacing: 2, marginBottom: 4 }}>{k}</div>
+              <div style={{ fontSize: 15, fontWeight: 600, color: '#1C1C1E' }}>{v}</div>
             </div>
           ))}
         </div>
@@ -77,34 +79,34 @@ export default function MachineDetail() {
       {/* Actions */}
       <div style={{ display: 'flex', gap: 12, marginBottom: 20 }}>
         <button onClick={() => navigate(`/realtime?machine=${id}`)} style={{
-          background: 'rgba(0,230,118,0.1)', border: '1px solid #00e676', color: '#00e676',
-          padding: '8px 20px', borderRadius: 3, cursor: 'pointer', fontFamily: 'Share Tech Mono', fontSize: 12, letterSpacing: 1
+          background: '#34C759', border: 'none', color: '#FFFFFF',
+          padding: '8px 20px', borderRadius: 10, cursor: 'pointer', fontFamily: MONO, fontSize: 12, letterSpacing: 1
         }}>◉ REALTIME MONITOR</button>
         <button onClick={() => navigate(`/machines/${id}/sensors`)} style={{
-          background: 'rgba(0,212,255,0.1)', border: '1px solid #00d4ff', color: '#00d4ff',
-          padding: '8px 20px', borderRadius: 3, cursor: 'pointer', fontFamily: 'Share Tech Mono', fontSize: 12, letterSpacing: 1
+          background: '#007AFF', border: 'none', color: '#FFFFFF',
+          padding: '8px 20px', borderRadius: 10, cursor: 'pointer', fontFamily: MONO, fontSize: 12, letterSpacing: 1
         }}>◎ SENSOR DETAIL</button>
         <button onClick={() => navigate(`/machines/${id}/components`)} style={{
-          background: 'rgba(255,107,53,0.1)', border: '1px solid #ff6b35', color: '#ff6b35',
-          padding: '8px 20px', borderRadius: 3, cursor: 'pointer', fontFamily: 'Share Tech Mono', fontSize: 12, letterSpacing: 1
+          background: '#FF9500', border: 'none', color: '#FFFFFF',
+          padding: '8px 20px', borderRadius: 10, cursor: 'pointer', fontFamily: MONO, fontSize: 12, letterSpacing: 1
         }}>⬡ COMPONENTS</button>
       </div>
 
       {/* Recent Alerts */}
-      <div style={{ background: '#111318', border: '1px solid #1e2530', borderRadius: 4, padding: 18 }}>
-        <div style={{ color: '#5a6478', fontSize: 11, fontFamily: 'Share Tech Mono', letterSpacing: 2, marginBottom: 12 }}>
+      <div style={{ background: '#FFFFFF', border: '1px solid #E5E5EA', borderRadius: 14, padding: 18, boxShadow: '0 2px 8px rgba(0,0,0,0.05)' }}>
+        <div style={{ color: '#6E6E73', fontSize: 11, fontFamily: MONO, letterSpacing: 2, marginBottom: 12 }}>
           RECENT ALERTS ({alerts.length})
         </div>
         {alerts.length === 0 ? (
-          <div style={{ color: '#5a6478', fontFamily: 'Share Tech Mono', fontSize: 12 }}>No alerts yet. Start realtime monitoring to generate data.</div>
+          <div style={{ color: '#6E6E73', fontFamily: MONO, fontSize: 12 }}>No alerts yet. Start realtime monitoring to generate data.</div>
         ) : alerts.slice(0, 8).map(a => (
           <div key={a.id} style={{
             display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-            padding: '8px 0', borderBottom: '1px solid #141820', gap: 12
+            padding: '8px 0', borderBottom: '1px solid #F2F2F7', gap: 12
           }}>
             <span className={`badge badge-${a.severity === 'critical' ? 'bad' : 'warning'}`}>{a.severity}</span>
-            <span style={{ flex: 1, fontSize: 13 }}>{a.message}</span>
-            <span style={{ fontSize: 11, color: '#5a6478', fontFamily: 'Share Tech Mono' }}>
+            <span style={{ flex: 1, fontSize: 13, color: '#1C1C1E' }}>{a.message}</span>
+            <span style={{ fontSize: 11, color: '#6E6E73', fontFamily: MONO }}>
               {new Date(a.timestamp).toLocaleTimeString()}
             </span>
           </div>

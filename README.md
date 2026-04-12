@@ -1,113 +1,80 @@
-# Nodejs Required
-# python 3.12.x or 3.11.x
-# MachineIQ — Industrial Machine Usage Analyzer
+# Nexus Monitor v2.0
 
-A full-stack industrial machine monitoring system with ML-based classification.
+A professional real-time machine monitoring dashboard with ML-powered predictions, global simulation state, and a full device management system.
 
-## Architecture
+## Stack
+- **Frontend**: React (Vite) + Custom Dark Theme
+- **Backend**: FastAPI + scikit-learn (RandomForest)
 
+## Quick Start
+
+### Backend
+```bash
+cd Backend
+pip install -r requirements.txt
+uvicorn main:app --reload
 ```
-Frontend (React/Vite :5173)
-    ↓  axios
-Backend (FastAPI :8000)
-    ↓
-ML Model (RandomForestClassifier)
-    ↓
-In-Memory DB (lists/dicts)
+
+### Frontend
+```bash
+cd Frontend
+npm install
+npm run dev
 ```
 
 ## Features
 
-- 🤖 **ML Classification** — RandomForestClassifier classifies each sensor reading as Good / Warning / Bad
-- 📡 **Realtime Monitoring** — Live sensor data polled every 1 second with animated charts
-- ⚠️ **Smart Alerts** — Auto-generated alerts for high temp, high vibration, ML=Bad
-- 📊 **Analytics** — System-wide and per-machine statistics with donut/bar charts
-- 🔧 **Component Health** — Visual health status for each machine component
-- 🎨 **Industrial Dark UI** — Clean dark theme with color-coded status indicators
+### Core
+- **Global Simulation**: Runs across all routes via SimulationContext (no re-triggers on navigation)
+- **ML Predictions**: RandomForestClassifier with human-readable reason explanations
+- **Predictive Warnings**: Trend-based failure forecasting (e.g. "Likely to fail in 2 minutes")
+- **System Health Score**: Real-time (Good machines / Total) × 100
 
-## Sensor Simulation
+### Dashboard Layout
+- **TOP**: Large System Health Score card with progress bar
+- **MIDDLE**: ML charts + Sensor metrics (accent-colored graphs)
+- **RIGHT**: Scrollable real-time alerts panel with glow effects
+- **BOTTOM**: AI Recommendations based on ML output and alerts
 
-| Variable    | Normal Range     | Anomaly Trigger        |
-|-------------|------------------|------------------------|
-| Temperature | 40–60°C          | >60 Warning, >80 Bad   |
-| Current     | 4–7A             | >7 Warning, >10 Bad    |
-| RPM         | 1720–1780        | <1680 Warning, <200 Bad|
-| Vibration   | 1–4 mm/s         | >4 Warning, >6 Bad     |
+### Device Management
+- **Add Device**: Modal form (name, location, type, group)
+- **Edit Device**: Pre-filled edit modal per machine
+- **Delete Device**: With confirmation dialog
+- **Device Grouping**: Group by type (Motors, Pumps, Compressors, etc.)
 
-Simulated failure scenarios: **Normal**, **Bearing Failure**, **Overload**, **Stall**
+### Realtime Monitor
+- Per-machine live sensor gauges with color-coded status
+- **ML Reason**: Explains why a machine is classified as Bad/Warning
+- **Predictive Warning**: Shows if failure is imminent
+- **Replay Mode**: Time-slider to scrub through past 60 readings
 
----
+### Alert System
+- Glow effects and icons per alert type (🌡 temperature, 📳 vibration, 🤖 ML)
+- Fade/slide-in animation
+- Toast notifications for key events
 
-## Quick Start
-
-### 1. Backend
-
-```bash
-cd project/backend
-
-# Create virtual environment (recommended)
-python -m venv venv
-source venv/bin/activate        # Linux/Mac
-# venv\Scripts\activate         # Windows
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run server
-uvicorn main:app --reload --port 8000
-```
-
-Backend runs at: http://localhost:8000  
-API docs at: http://localhost:8000/docs
-
-### 2. Frontend
-
-```bash
-cd project/frontend
-
-# Install dependencies
-npm install
-
-# Start dev server
-npm run dev
-```
-
-Frontend runs at: http://localhost:5173
-
----
+## Color Palette
+| Purpose   | Color     |
+|-----------|-----------|
+| BG        | #0D1117   |
+| Surface   | #161B22   |
+| Text      | #E6EDF3   |
+| Muted     | #8B949E   |
+| Good      | #22C55E   |
+| Warning   | #FACC15   |
+| Bad       | #EF4444   |
+| Accent    | #3B82F6   |
 
 ## API Endpoints
 
-| Method | Endpoint                      | Description                    |
-|--------|-------------------------------|--------------------------------|
-| GET    | /machines                     | List all machines              |
-| GET    | /machine/{id}                 | Get single machine             |
-| GET    | /sensor/{machine_id}          | Sensor history                 |
-| GET    | /realtime/{machine_id}        | Live reading + ML prediction   |
-| GET    | /alerts                       | All alerts                     |
-| GET    | /alerts/machine/{id}          | Machine-specific alerts        |
-| POST   | /alerts/{id}/acknowledge      | Acknowledge alert              |
-| GET    | /analytics                    | System-wide analytics          |
-| GET    | /analytics/machine/{id}       | Per-machine analytics          |
-
----
-
-## Navigation Flow
-
-```
-Dashboard → Machine List → Machine Detail → Components
-                                         → Sensor Detail
-Realtime (select machine → live charts)
-Alerts (acknowledge, filter by severity)
-Analytics (donut chart, per-machine bar chart)
-```
-
----
-
-## ML Model Details
-
-- **Algorithm**: RandomForestClassifier (100 trees)
-- **Features**: temperature, current, rpm, vibration
-- **Labels**: Good, Warning, Bad
-- **Training Data**: 700 synthetic samples (300 Good, 200 Warning, 200 Bad)
-- **Fallback**: Rule-based logic if model unavailable
+| Method | Path | Description |
+|--------|------|-------------|
+| GET | /machines | List all machines |
+| POST | /machines | Create machine |
+| PUT | /machines/{id} | Update machine |
+| DELETE | /machines/{id} | Delete machine |
+| GET | /realtime/{id} | Live sensor reading + ML prediction |
+| GET | /machines/{id}/history | Full sensor history (replay) |
+| GET | /alerts | All alerts |
+| POST | /alerts/{id}/acknowledge | Acknowledge alert |
+| GET | /analytics | Aggregate analytics |
