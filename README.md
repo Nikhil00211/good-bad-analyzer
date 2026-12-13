@@ -1,4 +1,14 @@
-# Nexus Monitor — Machine Usage Pattern Analyzer (Challenge 04: "Good Usage vs Bad Usage" Analyzer)
+<div align="center">
+
+# Nexus Monitor
+
+**Industrial machine usage analytics and predictive warnings**
+
+![Python](https://img.shields.io/badge/Python-2563eb?style=flat-square) ![FastAPI](https://img.shields.io/badge/FastAPI-2563eb?style=flat-square) ![React](https://img.shields.io/badge/React-2563eb?style=flat-square) ![Machine Learning](https://img.shields.io/badge/Machine%20Learning-2563eb?style=flat-square)
+
+</div>
+
+---
 
 > ML-driven industrial monitoring system that analyzes machine usage patterns in real time, detects improper usage that could lead to damage, and enforces realistic operator-driven resolution workflows.
 
